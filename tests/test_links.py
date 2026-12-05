@@ -11,6 +11,7 @@ DOC = """\
 3. Limits apply as in paragraph 9.
 4. Staff loans follow paragraph 2 of the Reserve Bank of India (Gadget Banks - Staff) Directions, 2099.
 5. Records follow the Reserve Bank of India (Gadget Banks - Records) Directions, 2099.
+6. Without prejudice to para 3and 4 and paragraph 2of these rules.
 """
 TITLES = {"Reserve Bank of India (Gadget Banks - Staff) Directions, 2099": "STAFF/1"}
 
@@ -25,6 +26,8 @@ def test_reference_links():
     reasons = {(u.from_clause, u.reason) for u in unresolved}
     assert ("D:3", "no clause D:9") in reasons  # paragraph 9 does not exist
     assert ("D:5", "title not in manifest") in reasons
+    # A missing space ("3and", "2of") must not glue lower-case letters onto the number.
+    assert Link("D:6", "D:3", "refers_to") in links and Link("D:6", "D:2", "refers_to") in links
 
 
 def test_definition_links():

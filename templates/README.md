@@ -34,11 +34,29 @@ One row per change an amendment makes. Fill it from reading the amendment, never
 | --- | --- |
 | amendment_ref | ref_no of the amendment (as in the manifest) |
 | target_ref | ref_no of the Direction it changes |
-| change_type | `replace` (whole paragraph substituted), `amend_words` (some words in a paragraph substituted), `delete`, `insert` |
-| para_no | paragraph changed, or for `insert` the new paragraph's number, written like `5(11)`, `219J`, `5(11)(a)` |
-| anchor_para | for `insert` only: the paragraph it is inserted after (blank otherwise) |
+| change_type | `replace` (whole paragraph substituted), `amend_words` (some words in a paragraph substituted), `delete`, `insert`, `append` (an Explanation, proviso or note added to a paragraph) |
+| para_no | paragraph changed, or for `insert` the new paragraph's number, written like `5(11)`, `219J`, `5(11)(a)`, `4(1)(va)` |
+| anchor_para | for `insert`: the paragraph it is inserted after, for your reference (not scored) |
 | effective_date | YYYY-MM-DD |
 | notes | e.g. "cross-reference 219J does not exist in new numbering" |
+
+A row is correct when amendment_ref, change_type and para_no match (spaces ignored).
+
+### Counting rules (how many rows one instruction gives)
+
+| Instruction | Rows |
+| --- | --- |
+| A paragraph or sub-paragraph substituted | 1 `replace`, para_no of that paragraph |
+| Some words substituted inside a paragraph | 1 `amend_words` |
+| A paragraph deleted | 1 `delete` |
+| A whole chapter deleted and substituted with a new chapter | 1 `replace`, para_no `Chapter V` |
+| A chapter's paragraphs deleted "except ..." | 1 `delete` per top-level paragraph actually deleted |
+| New definitions or sub-paragraphs inserted | 1 `insert` per new item, e.g. `4(1)(va)`, `4(1)(vb)`, `5(14)` |
+| A new chapter or section inserted | 1 `insert` per new top-level paragraph in it, e.g. `5A`, `5B`, `5C` |
+| An annex inserted | 1 `insert`, para_no `Annex-V` |
+| An Explanation / proviso / note added | 1 `append`, para_no of the paragraph |
+
+Write para_no the way it would be cited: `4(1)(xv)(A)` for "(xv)(A)" inserted under 4(1).
 
 ## data/corrections.csv: parser fixes (raw files are never edited)
 

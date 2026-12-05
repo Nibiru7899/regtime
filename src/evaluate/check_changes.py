@@ -1,8 +1,9 @@
 """Phase 1 score: compare the parser's raw changes with your hand-marked gold file.
 
 A gold change counts as correct when an extracted change has the same
-amendment_ref, change_type and para_no (spaces ignored), and for inserts the
-same anchor_para. Scoring uses the raw parser output, before corrections.
+amendment_ref, change_type and para_no (spaces ignored). anchor_para is kept
+for reading only: where an insert goes is set by its paragraph number.
+Scoring uses the raw parser output, before corrections.
 
 Run: python -m src.evaluate.check_changes
 """
@@ -19,10 +20,9 @@ from src import config
 GOLD_MIN = 50
 
 
-def _key(row: dict[str, str]) -> tuple[str, str, str, str]:
+def _key(row: dict[str, str]) -> tuple[str, str, str]:
     norm = lambda s: (s or "").replace(" ", "").strip()
-    anchor = norm(row.get("anchor_para")) if row["change_type"] == "insert" else ""
-    return (row["amendment_ref"].strip(), row["change_type"].strip(), norm(row["para_no"]), anchor)
+    return (row["amendment_ref"].strip(), row["change_type"].strip(), norm(row["para_no"]))
 
 
 def _read(path: Path) -> list[dict[str, str]]:

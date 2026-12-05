@@ -85,10 +85,27 @@ Done (2026-12-05):
 - Templates for data/manifest.csv (adds an `amends` column), data/gold/changes_hand.csv, data/corrections.csv, explained in templates/README.md.
 - src/ingest: manifest check, extract (PDF/HTML/txt), clauses (splitter, stable IDs, corrections), amendments (replace / amend_words / delete / insert), links (refers_to, defines, amends/deletes/inserts, unresolved list), versions (half-open dates), load, run (one command).
 - src/evaluate/check_changes.py: scores raw parser output against the gold file.
-- 33 tests pass (made-up text), including date boundaries, amendment wording and a DB load/as-of query on database regtime_test.
+- Tests use made-up text and cover date boundaries, amendment wording and a DB load plus as-of query on database regtime_test.
+
+Data (2026-12-05): 6 PDFs in data/raw, all recorded in data/manifest.csv and checked against the PDFs: the base Directions RBI/DOR/2025-26/185 (original 28 Nov 2025 text) plus 5 amendments (RBI/2025-26/125, /259 Revised, RBI/2026-27/112, /151, /182). The 13 Feb 2026 amendment is not downloaded; /259 supersedes it from 1 Jul 2026, so the 5(11) example in Sources needs rechecking.
+
+First real run (2026-12-05):
+- Splitter fixed (number alone on a line, year mistaken for a paragraph, chapter/section headings, annexes, running page headers). The base now gives 867 clauses: paragraphs 1-435 with no gaps, plus chapter intros and Annex I-IV.
+- Annex-IV is one clause of about 68k characters, which is too big to cite precisely. It needs an internal split.
+Parser extended (2026-12-05):
+- Every clause carries chapter and section (new DB columns).
+- New wording handled: context sentences and relative refs, lists of inserted definitions (incl. "(xv)(A)", "(va)"), new sections or chapters, a whole chapter replaced, a chapter deleted "except ...", Annex inserted, Explanation added (`append`), "substituted with the following paragraph, namely:".
+- Counting rules for the gold file are in templates/README.md. anchor_para is no longer scored.
+- Real run: 92 change rows across the 5 amendments, 0 unparsed, 0 version errors, 992 clause versions, 162 links.
+- Date checks in Postgres give the right text on the day before and the day of each change: 5(11), 4(1)(vii), 201/201A, 137A, 78, Chapter V.
+- 48 tests pass.
+- Remaining unresolved references:
+  - 59 are to other Directions not in the manifest.
+  - 4 are to paragraph numbers that do not exist, including 219J (the known RBI cross-reference mismatch).
 
 Open:
-- User: download the documents by hand and fill data/manifest.csv; hand-mark at least 50 changes from 3 amendments in data/gold/changes_hand.csv.
-- Amendment patterns are generic drafting forms. They have not been tried on real RBI text yet and will need tuning when the files arrive.
-- Then run the pipeline and the phase 1 score (pass >= 45/50), and compare rebuilt text with RBI's dated versions.
+- User: hand-mark at least 50 changes from 3 amendments in data/gold/changes_hand.csv, from the PDFs, following templates/README.md.
+- Then run the phase 1 score (pass >= 45/50), and compare rebuilt text with RBI's dated versions.
+- Split Annex-IV (68k characters) into citable parts.
+- Download the Directions the base refers to (59 unresolved title references).
 - Core logic was written by Claude at the user's request; walk-throughs still to do.

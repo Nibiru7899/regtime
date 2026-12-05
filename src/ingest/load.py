@@ -25,9 +25,9 @@ def load_all(docs: list[Document], versions: list[ClauseVersion], links: list[Li
         )
         cur.executemany(
             "INSERT INTO clauses (version_id, clause_id, ref_no, para_no, text, valid_from,"
-            " valid_to, source_ref) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
+            " valid_to, source_ref, chapter, section) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
             [(v.version_id, v.clause_id, v.ref_no, v.para_no, v.text, v.valid_from,
-              v.valid_to, v.source_ref) for v in versions],
+              v.valid_to, v.source_ref, v.chapter, v.section) for v in versions],
         )
         cur.executemany(
             "INSERT INTO links (from_clause, to_clause_or_doc, type) VALUES (%s,%s,%s)"

@@ -26,9 +26,14 @@ CREATE TABLE IF NOT EXISTS clauses (
     valid_from  date NOT NULL,
     valid_to    date,
     source_ref  text NOT NULL,                  -- document that produced this text
+    chapter     text NOT NULL DEFAULT '',       -- e.g. 'XI'
+    section     text NOT NULL DEFAULT '',       -- e.g. 'Q'
     embedding   vector(384),                    -- filled in phase 2 (bge-small)
     CHECK (valid_to IS NULL OR valid_to > valid_from)
 );
+-- For databases created before chapter/section existed.
+ALTER TABLE clauses ADD COLUMN IF NOT EXISTS chapter text NOT NULL DEFAULT '';
+ALTER TABLE clauses ADD COLUMN IF NOT EXISTS section text NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS clauses_clause_id ON clauses (clause_id);
 CREATE INDEX IF NOT EXISTS clauses_dates ON clauses (valid_from, valid_to);
 

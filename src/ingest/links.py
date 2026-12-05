@@ -17,7 +17,8 @@ from dataclasses import dataclass
 from src.ingest.amendments import REF, Change, resolve_ref
 from src.ingest.clauses import Clause
 
-CHANGE_LINK = {"replace": "amends", "amend_words": "amends", "delete": "deletes", "insert": "inserts"}
+CHANGE_LINK = {"replace": "amends", "amend_words": "amends", "append": "amends",
+               "delete": "deletes", "insert": "inserts"}
 
 _REF_RE = re.compile(REF, re.I)
 # A Direction title ends with "Directions, <year>" (or "Direction, <year>").
@@ -80,6 +81,11 @@ def reference_links(clauses: list[Clause], known_clause_ids: set[str],
                 seen.add(ref)
         for rm in _REF_RE.finditer(c.text):
             para = resolve_ref(rm.group(0))
+            if para.startswith("("):  # "sub-paragraph (3)" inside paragraph 80 means 80(3)
+                top = re.match(r"^\d+[A-Z]*", c.para_no)
+                if not top:
+                    continue
+                para = top[0] + para
             doc = c.ref_no
             after = c.text[rm.end():rm.end() + 250]
             om = re.match(r"\s+of\s+(?:the\s+)?(.+)", after)

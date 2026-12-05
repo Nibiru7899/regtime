@@ -69,6 +69,39 @@ def test_fragment_under_existing_paragraph():
     assert _by_para(clauses) == {"3(1)": "New limit text.", "3(1)(a)": "first;", "3(1)(b)": "second."}
 
 
+def test_number_alone_on_its_line():
+    paras = _by_para(split_clauses("T", "3. Earlier.\n4.\n(1) First.\n(2) Second."))
+    assert paras == {"3": "Earlier.", "4": "", "4(1)": "First.", "4(2)": "Second."}
+
+
+def test_year_at_line_start_is_not_a_paragraph():
+    text = "215. Last rule.\nChapter XIII - Widget Export\nBackground: widget export began in\n1967. It helps exporters.\n216. Next rule."
+    paras = _by_para(split_clauses("T", text))
+    assert list(paras) == ["215", "Chapter XIII", "216"]
+    assert paras["Chapter XIII"] == "Chapter XIII - Widget Export Background: widget export began in 1967. It helps exporters."
+
+
+def test_section_headings_left_out_and_toc_ignored():
+    text = ("Chapter I - Scope ........ 5\n1. Short title.\nA. Widget Loans\nA.1\nPeriod of Advance\n"
+            "2. Advances last 90 days.\nQ.3.2 Issue of Widget Commitments\n3. Commitments are allowed.\n"
+            "I.\nGadget Rules\n4. Gadgets are allowed.")
+    paras = _by_para(split_clauses("T", text))
+    assert paras["preamble"] == "Chapter I - Scope ........ 5"
+    assert paras["1"] == "Short title."
+    assert paras["2"] == "Advances last 90 days."  # "Period of Advance" is the A.1 title, dropped
+    assert paras["3"] == "Commitments are allowed."
+    clauses = {c.para_no: c for c in split_clauses("T", text)}
+    assert (clauses["2"].section, clauses["3"].section, clauses["4"].section) == ("A", "Q", "I")
+    assert paras["4"] == "Gadgets are allowed."
+
+
+def test_annexes_are_whole_clauses():
+    text = "9. Last rule.\nAnnex - I\n1. Annex item one.\n2. Annex item two.\nAnnex – II\nForm for widgets."
+    paras = _by_para(split_clauses("T", text))
+    assert paras == {"9": "Last rule.", "Annex-I": "1. Annex item one. 2. Annex item two.",
+                     "Annex-II": "Form for widgets."}
+
+
 def test_corrections():
     clauses = split_clauses("T", "1. Widgte rule.\n2. Other.")
     fixes = [

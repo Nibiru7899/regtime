@@ -64,3 +64,9 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
 
 def test_normalise_drops_page_numbers_and_joins_split_words():
     assert normalise("1. Rule about sub-\nparagraphs.\n  12  \nPage 3 of 9\n") == "1. Rule about sub-paragraphs.\n"
+
+
+def test_normalise_drops_running_headers():
+    header = "Reserve Bank of India (Widget Banks – Lending) Amendment Directions, 2099- (Revised)"
+    text = f"1. One.\n{header}\n2. Two.\n{header}\n3. Three.\n{header}\n"
+    assert normalise(text) == "1. One.\n2. Two.\n3. Three.\n"

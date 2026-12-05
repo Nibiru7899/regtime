@@ -20,7 +20,7 @@ from dataclasses import asdict, replace
 
 from src import config
 from src.ingest import manifest
-from src.ingest.amendments import Change, parse_amendment
+from src.ingest.amendments import Change, expand_changes, parse_amendment
 from src.ingest.clauses import Clause, apply_corrections, load_corrections, split_clauses
 from src.ingest.extract import extract, safe_name
 from src.ingest.links import change_links, definition_links, reference_links
@@ -80,10 +80,11 @@ def run(load_db: bool = True) -> int:
             unparsed_lines += [f"{d.ref_no}\t{u}" for u in unparsed]
             log.info("%s: %d changes, %d unparsed sentences", d.ref_no, len(changes), len(unparsed))
 
+    raw_changes = expand_changes(raw_changes, base)
     with config.EXTRACTED_CHANGES.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=CHANGE_FIELDS)
+        w = csv.DictWriter(f, fieldnames=CHANGE_FIELDS, extrasaction="ignore")
         w.writeheader()
-        w.writerows(asdict(c) for c in raw_changes)
+        w.writerows({k: v for k, v in asdict(c).items() if k != "new_clauses"} for c in raw_changes)
     (config.INTERIM_DIR / "unparsed.txt").write_text("\n".join(unparsed_lines) + "\n", encoding="utf-8")
 
     changes = correct_changes(raw_changes, corrections)
@@ -97,7 +98,7 @@ def run(load_db: bool = True) -> int:
     (config.INTERIM_DIR / "version_errors.txt").write_text("\n".join(errors) + "\n", encoding="utf-8")
 
     # Links are extracted from every version's text, then de-duplicated.
-    all_clauses = [Clause(v.ref_no, v.para_no, v.text, i) for i, v in enumerate(versions)]
+    all_clauses = [Clause(v.ref_no, v.para_no, v.text, i, v.chapter, v.section) for i, v in enumerate(versions)]
     known = {c.clause_id for c in all_clauses}
     titles = {d.title: d.ref_no for d in docs}
     ref_links, unresolved = reference_links(all_clauses, known, titles)

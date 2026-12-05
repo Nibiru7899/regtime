@@ -9,6 +9,7 @@ paragraph markers at line starts. Raw files are never modified.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 
 import pymupdf
@@ -31,13 +32,21 @@ def html_text(path: Path) -> str:
     return soup.get_text("\n")
 
 
+def _running_headers(lines: list[str]) -> set[str]:
+    """A full Direction title repeated on 3+ pages is a page header, not text."""
+    title = re.compile(r"^Reserve Bank of India \(.+\).*Directions, \d{4}\S*(?:\s*\(Revised\))?$")
+    counts = Counter(lines)
+    return {l for l, n in counts.items() if n >= 3 and title.match(l)}
+
+
 def normalise(text: str) -> str:
-    """Clean extracted text: spaces, page numbers, broken hyphenation, blank lines."""
+    """Clean extracted text: spaces, page numbers, running headers, broken hyphenation."""
     text = text.replace(" ", " ").replace("​", "").replace("\r", "")
-    lines = []
-    for raw in text.split("\n"):
-        line = re.sub(r"[ \t]+", " ", raw).strip()
-        if not line or _PAGE_NO.match(line):
+    cleaned = [re.sub(r"[ \t]+", " ", raw).strip() for raw in text.split("\n")]
+    headers = _running_headers(cleaned)
+    lines: list[str] = []
+    for line in cleaned:
+        if not line or _PAGE_NO.match(line) or line in headers:
             continue
         # A word split at a line end ("sub-" / "paragraph") is rejoined, keeping the hyphen,
         # because we cannot tell "sub-paragraph" from a split "regu-lation" safely.
