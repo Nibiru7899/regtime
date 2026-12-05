@@ -1,0 +1,7 @@
+# Phase 1 dependencies, pinned. Later phases add sentence-transformers, langgraph,
+# fastapi, uvicorn, streamlit and langfuse when we reach them.
+beautifulsoup4==4.15.0
+pgvector==0.5.1
+psycopg[binary]==3.3.9
+pymupdf==2.2
+pytest==9.2.0
