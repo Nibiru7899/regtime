@@ -1,7 +1,20 @@
-# Phase 1 dependencies, pinned. Later phases add sentence-transformers, langgraph,
-# fastapi, uvicorn, streamlit and langfuse when we reach them.
+# Direct dependencies, pinned (pip resolves the rest).
+# Phase 1: documents, versions, links
 beautifulsoup4==4.15.0
 pgvector==0.5.1
 psycopg[binary]==3.3.9
 pymupdf==2.2
 pytest==9.2.0
+# Phase 2: search (bge-small embeddings, bge-reranker-base)
+sentence-transformers==6.3.0
+torch==2.15.0
+transformers==5.26.0
+# Phase 3: agent and optional tracing
+langgraph==1.2.25
+langfuse==5.3.0
+# Phase 4: API and app
+fastapi==0.165.1
+uvicorn==0.55.0
+httpx==0.29.0
+streamlit==1.68.0
+requests==2.34.2

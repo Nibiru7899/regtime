@@ -35,3 +35,6 @@ def load_all(docs: list[Document], versions: list[ClauseVersion], links: list[Li
             [(l.from_clause, l.to_clause_or_doc, l.type) for l in links],
         )
         conn.commit()
+    # Re-attach cached embeddings so a rebuild does not need re-embedding (phase 2).
+    from src.retrieve.index import index_clauses
+    index_clauses(url, embed_missing=False)

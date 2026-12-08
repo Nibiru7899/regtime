@@ -180,6 +180,7 @@ def split_clauses(ref_no: str, text: str, start_stack: list[_Frame] | None = Non
     buf: list[str] = []
     order = start_order
     in_annex = False
+    annex_no = ""
     title_next = False
     section = ""
     clause_chapter, clause_section = chapter, section
@@ -187,7 +188,7 @@ def split_clauses(ref_no: str, text: str, start_stack: list[_Frame] | None = Non
     def flush() -> None:
         nonlocal order
         body = " ".join(buf).strip()
-        optional = current_no == "preamble" or current_no.startswith("Chapter ")
+        optional = current_no == "preamble" or current_no.startswith(("Chapter ", "Annex-"))
         if body or not optional:
             clauses.append(Clause(ref_no, current_no, body, order, clause_chapter, clause_section))
             order += 1
@@ -203,10 +204,20 @@ def split_clauses(ref_no: str, text: str, start_stack: list[_Frame] | None = Non
         am = ANNEX_RE.match(line)
         if am:
             chapter = section = ""
-            start(f"Annex-{am[1]}")
+            annex_no = f"Annex-{am[1]}"
+            start(annex_no)
             in_annex = True
             continue
         if in_annex:
+            # Annex numbering restarts, so annexes are split at their section headings instead:
+            # "B.6 Guarantees on behalf of ..." -> clause "Annex-IV/B.6".
+            if SECTION_RE.match(line) and not NUM_RE.match(line):
+                label = line.split()[0].rstrip(".")
+                no, n = f"{annex_no}/{label}", 2
+                while any(c.para_no == no for c in clauses) or no == current_no:
+                    no, n = f"{annex_no}/{label}-{n}", n + 1
+                section = label
+                start(no)
             buf.append(line)
             continue
         cm = CHAPTER_RE.match(line)

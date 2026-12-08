@@ -34,6 +34,31 @@ CREATE TABLE IF NOT EXISTS clauses (
 -- For databases created before chapter/section existed.
 ALTER TABLE clauses ADD COLUMN IF NOT EXISTS chapter text NOT NULL DEFAULT '';
 ALTER TABLE clauses ADD COLUMN IF NOT EXISTS section text NOT NULL DEFAULT '';
+-- Phase 2: keyword search and vector search.
+ALTER TABLE clauses ADD COLUMN IF NOT EXISTS tsv tsvector
+    GENERATED ALWAYS AS (to_tsvector('english', para_no || ' ' || text)) STORED;
+CREATE INDEX IF NOT EXISTS clauses_tsv ON clauses USING gin (tsv);
+-- No approximate vector index: a few thousand rows scan exactly in milliseconds, and an
+-- approximate index plus a date filter can return fewer than k rows.
+
+-- Embeddings keyed by a hash of the embedded text, so a rebuild or a new document
+-- only embeds text that has not been seen before (incremental indexing).
+CREATE TABLE IF NOT EXISTS embedding_cache (
+    text_hash  text PRIMARY KEY,
+    model      text NOT NULL,
+    embedding  vector(384) NOT NULL
+);
+
+-- MuSiQue passages (public benchmark), kept apart from the RBI clauses.
+CREATE TABLE IF NOT EXISTS passages (
+    passage_id  text PRIMARY KEY,
+    corpus      text NOT NULL,
+    title       text NOT NULL,
+    text        text NOT NULL,
+    embedding   vector(384),
+    tsv         tsvector GENERATED ALWAYS AS (to_tsvector('english', title || ' ' || text)) STORED
+);
+CREATE INDEX IF NOT EXISTS passages_tsv ON passages USING gin (tsv);
 CREATE INDEX IF NOT EXISTS clauses_clause_id ON clauses (clause_id);
 CREATE INDEX IF NOT EXISTS clauses_dates ON clauses (valid_from, valid_to);
 

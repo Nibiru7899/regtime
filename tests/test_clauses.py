@@ -95,11 +95,14 @@ def test_section_headings_left_out_and_toc_ignored():
     assert paras["4"] == "Gadgets are allowed."
 
 
-def test_annexes_are_whole_clauses():
-    text = "9. Last rule.\nAnnex - I\n1. Annex item one.\n2. Annex item two.\nAnnex – II\nForm for widgets."
+def test_annexes_split_at_their_section_headings():
+    text = ("9. Last rule.\nAnnex - I\n1. Annex item one.\n2. Annex item two.\nAnnex – II\nWidget Guarantees\n"
+            "A. General\n1. Keep it short.\nB.1 Norms\n1. Numbering restarts.\nB.1 Norms again\n2. Duplicate label.")
     paras = _by_para(split_clauses("T", text))
     assert paras == {"9": "Last rule.", "Annex-I": "1. Annex item one. 2. Annex item two.",
-                     "Annex-II": "Form for widgets."}
+                     "Annex-II": "Widget Guarantees", "Annex-II/A": "A. General 1. Keep it short.",
+                     "Annex-II/B.1": "B.1 Norms 1. Numbering restarts.",
+                     "Annex-II/B.1-2": "B.1 Norms again 2. Duplicate label."}
 
 
 def test_corrections():

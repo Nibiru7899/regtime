@@ -16,5 +16,37 @@ services:
       interval: 5s
       retries: 10
 
+  # API and app: `docker compose --profile app up -d --build`.
+  # Ollama runs on the host (it needs the GPU); the containers reach it via host.docker.internal.
+  api:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-regtime}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-regtime}
+      OLLAMA_URL: ${OLLAMA_URL_FROM_DOCKER:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data          # documents (downloaded by hand), caches, MuSiQue sample
+      - ./runs:/app/runs
+      - models:/models            # Hugging Face model cache
+
+  app:
+    profiles: ["app"]
+    build: .
+    command: ["streamlit", "run", "app/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    depends_on:
+      - api
+    environment:
+      REGTIME_API: http://api:8000
+    ports:
+      - "8501:8501"
+
 volumes:
   pgdata:
+  models:

@@ -1,0 +1,24 @@
+{
+  "_note": "Made-up passages and questions for the CI retrieval check. Not RBI text.",
+  "passages": [
+    {"id": "fx_1", "title": "Widget limits", "text": "A lender shall not issue more than five widgets to one borrower in a single day."},
+    {"id": "fx_2", "title": "Gadget definition", "text": "Gadget means any widget whose value exceeds one thousand units."},
+    {"id": "fx_3", "title": "Sprocket reporting", "text": "Sprocket exposures shall be reported to the board every quarter."},
+    {"id": "fx_4", "title": "Interest on gizmo loans", "text": "Interest on gizmo loans shall be reset only on the first day of each month."},
+    {"id": "fx_5", "title": "Collateral for doohickeys", "text": "A doohickey loan must be secured by collateral worth at least half of the loan."},
+    {"id": "fx_6", "title": "Board approval", "text": "Every policy on gadgets requires approval from the board of directors."},
+    {"id": "fx_7", "title": "Penal charges", "text": "Penal charges on late widget repayments may not be added to the principal."},
+    {"id": "fx_8", "title": "Customer notice", "text": "Borrowers must be told in writing of any change to sprocket fees thirty days in advance."},
+    {"id": "fx_9", "title": "Tea breaks", "text": "Staff canteens serve tea at eleven in the morning and four in the afternoon."},
+    {"id": "fx_10", "title": "Parking", "text": "Visitors may park in the north lot after showing an identity card."}
+  ],
+  "questions": [
+    {"question": "How many widgets can one borrower get per day?", "relevant": ["fx_1"]},
+    {"question": "What is a gadget?", "relevant": ["fx_2"]},
+    {"question": "How often are sprocket exposures reported?", "relevant": ["fx_3"]},
+    {"question": "When can interest on gizmo loans be reset?", "relevant": ["fx_4"]},
+    {"question": "How much collateral does a doohickey loan need?", "relevant": ["fx_5"]},
+    {"question": "Can penal charges be capitalised into principal for late widget repayment?", "relevant": ["fx_7"]}
+  ],
+  "min_recall_at_3": 0.8
+}
